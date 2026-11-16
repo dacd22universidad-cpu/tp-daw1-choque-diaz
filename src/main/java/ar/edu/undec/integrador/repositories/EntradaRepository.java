@@ -1,12 +1,5 @@
-package ar.edu.undec.integrador.repositories;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-import ar.edu.undec.integrador.models.Entrada;
-
-public interface EntradaRepository extends JpaRepository<Entrada, Long> {
-    // Cuenta cuántas entradas ya se vendieron para un evento
-    long countByEventoId(Long eventoId);
+@Query("SELECT COUNT(e) FROM Entrada e WHERE e.eventoId = :eventoId AND e.estado != 'ANULADA'")
+    long countEntradasActivas(Long eventoId);
     
-    // Verifica si un asistente ya compró entrada para ese evento
-    boolean existsByEventoIdAndAsistenteId(Long eventoId, Long asistenteId);
-}
+    @Query("SELECT COUNT(e) > 0 FROM Entrada e WHERE e.eventoId = :eventoId AND e.asistenteId = :asistenteId AND e.estado != 'ANULADA'")
+    boolean existsEntradaActiva(Long eventoId, Long asistenteId);

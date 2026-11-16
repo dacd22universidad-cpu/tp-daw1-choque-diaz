@@ -1,32 +1,13 @@
-package ar.edu.undec.integrador.controllers;
+@Autowired
+    private EntradaRepository entradaRepository; // Agregá esto arriba junto al EventoRepository
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import jakarta.validation.Valid;
-import java.util.List;
-
-import ar.edu.undec.integrador.models.Evento;
-import ar.edu.undec.integrador.repositories.EventoRepository;
-
-@RestController
-@RequestMapping("/eventos")
-public class EventoController {
-
-    @Autowired
-    private EventoRepository eventoRepository;
-
-    @PostMapping
-    public Evento crearEvento(@Valid @RequestBody Evento evento) {
-        return eventoRepository.save(evento);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> borrarEvento(@PathVariable Long id) {
+        long entradasVendidas = entradaRepository.countByEventoId(id); // Usa el método viejo o countEntradasActivas
+        if (entradasVendidas > 0) {
+            // El PDF pide devolver status 409 (Conflict) para reglas de negocio
+            return ResponseEntity.status(409).body("No se puede borrar un evento que ya tiene entradas.");
+        }
+        eventoRepository.deleteById(id);
+        return ResponseEntity.noContent().build(); // Devuelve 204 como pide el PDF
     }
-
-    @GetMapping
-    public List<Evento> listarEventos() {
-        return eventoRepository.findAll();
-    }
-    
-    @GetMapping("/{id}")
-    public Evento obtenerEvento(@PathVariable Long id) {
-        return eventoRepository.findById(id).orElseThrow(() -> new RuntimeException("Evento no encontrado"));
-    }
-}
