@@ -11,6 +11,7 @@ import ar.edu.undec.integrador.repositories.EntradaRepository;
 import ar.edu.undec.integrador.repositories.EventoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EntradaService {
@@ -24,6 +25,7 @@ public class EntradaService {
     @Autowired
     private AsistenteRepository asistenteRepository;
 
+    @Transactional
     public Entrada comprarEntrada(Long eventoId, Long asistenteId) {
         Evento evento = eventoRepository.findById(eventoId)
                 .orElseThrow(() -> new NotFoundException("Evento no encontrado con id: " + eventoId));
@@ -34,7 +36,7 @@ public class EntradaService {
 
         long entradasActivas = entradaRepository.countEntradasActivas(eventoId);
         if (entradasActivas >= evento.getCapacidad()) {
-            throw new ConflictException("El evento estÃ¡ agotado. Capacidad mÃ¡xima alcanzada.");
+            throw new ConflictException("El evento está agotado. Capacidad máxima alcanzada.");
         }
 
         if (entradaRepository.existsEntradaActiva(eventoId, asistenteId)) {
@@ -49,6 +51,7 @@ public class EntradaService {
         return entradaRepository.save(nuevaEntrada);
     }
 
+    @Transactional
     public Entrada cambiarEstado(Long id, String estadoTexto) {
         if (estadoTexto == null || estadoTexto.isBlank()) {
             throw new BadRequestException("El campo 'estado' es obligatorio.");
@@ -58,7 +61,7 @@ public class EntradaService {
         try {
             nuevoEstado = EstadoEntrada.valueOf(estadoTexto.trim());
         } catch (IllegalArgumentException e) {
-            throw new BadRequestException("Estado invÃ¡lido: " + estadoTexto);
+            throw new BadRequestException("Estado inválido: " + estadoTexto);
         }
 
         Entrada entrada = entradaRepository.findById(id)
@@ -69,7 +72,7 @@ public class EntradaService {
                 || (actual == EstadoEntrada.PAGADA && (nuevoEstado == EstadoEntrada.USADA || nuevoEstado == EstadoEntrada.ANULADA));
 
         if (!permitida) {
-            throw new ConflictException("TransiciÃ³n no permitida de " + actual + " a " + nuevoEstado);
+            throw new ConflictException("Transición no permitida de " + actual + " a " + nuevoEstado);
         }
 
         entrada.setEstado(nuevoEstado);

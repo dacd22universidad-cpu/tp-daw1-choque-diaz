@@ -10,7 +10,7 @@ public class Evento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "no debe estar vacÃ­o")
+    @NotBlank(message = "no debe estar vacío")
     private String nombre;
 
     @NotNull(message = "no debe ser nulo")

@@ -9,11 +9,11 @@ public class Asistente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "no debe estar vacÃ­o")
+    @NotBlank(message = "no debe estar vacío")
     private String nombre;
 
-    @NotBlank(message = "no debe estar vacÃ­o")
-    @Email(message = "debe ser un email vÃ¡lido")
+    @NotBlank(message = "no debe estar vacío")
+    @Email(message = "debe ser un email válido")
     private String email;
 
     public Long getId() { return id; }

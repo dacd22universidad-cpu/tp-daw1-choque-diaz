@@ -49,6 +49,10 @@ public class EventoController {
     public Evento actualizarEvento(@PathVariable Long id, @Valid @RequestBody Evento datos) {
         Evento existente = eventoRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Evento no encontrado con id: " + id));
+        long activas = entradaRepository.countEntradasActivas(id);
+        if (datos.getCapacidad() < activas) {
+            throw new ConflictException("La capacidad no puede ser menor a las entradas activas (" + activas + ").");
+        }
         existente.setNombre(datos.getNombre());
         existente.setFecha(datos.getFecha());
         existente.setCapacidad(datos.getCapacidad());
